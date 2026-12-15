@@ -1,27 +1,25 @@
-# CSI Kamera ile Mavi Renk Tespiti ve Görüntü Aktarımı
+# CSI Kamera ile Mavi Alan Tespiti ve Görüntü Aktarımı
 
-Bu Python uygulaması, CSI kameradan görüntü alır ve mavi renk tespiti yapar. Görüntü üzerindeki mavi alanı tanır ve bu alanın merkez koordinatlarını ve çapını hesaplar. Ardından görüntüyü bir sunucuya iletir.
+Jetson üzerindeki CSI kameradan görüntü alır, HSV renk maskesiyle en büyük mavi alanı tespit eder, merkezini ve çapını hesaplar. Sonuç ve görüntü UDP ile başka bir bilgisayara aktarılır.
 
-## Kullanım
+## Yöntem
 
-1. Proje dosyalarınızın bulunduğu dizine gidin.
+- Mavi için HSV aralığı: `[75, 100, 100]` – `[130, 255, 255]`.
+- En büyük konturun çevreleyen çemberinden merkez (x, y) ve çap bulunur.
+- Her kare JPEG'e sıkıştırılır ve tek UDP paketiyle gönderilir. Paketin başında 12 baytlık bir başlık (x, y, yarıçap) vardır, böylece alıcı tespit sonucunu da alır.
 
-2. `main.py` dosyasını çalıştırarak uygulamayı başlatın.
+## Dosyalar
 
-3. Mavi alanı kameranın önünde tutun ve uygulamanın mavi renk tespiti yapmasını bekleyin.
-
-4. Bulunan mavi alanın merkez koordinatları ve çapı hesaplanır ve sonuçlar bir sunucuya iletilir.
-
-5. Pencere kapatmak için 'q' tuşuna basabilirsiniz.
-
+- `mavi_alan_takip.py` — Jetson tarafı: kamera, tespit ve gönderme.
+- `alici.py` — Alıcı bilgisayar: görüntüyü ve sonucu gösterir.
+- `mavi_tespit.py` — Mavi alanı bulan fonksiyon.
+- `kamera.py` — CSI kamera için GStreamer boru hattı.
+- `udp_aktarim.py` — Paket yapısı, gönderme ve çözme.
 
 ## Gereksinimler
 
-Bu projeyi çalıştırmak için aşağıdaki kütüphanelere ihtiyacınız vardır:
+```bash
+pip install opencv-python numpy
+```
 
-- OpenCV (`cv2`)
-- NumPy
-- Pickle
-- Socket
-
-
+Jetson'da: `python mavi_alan_takip.py --ip <alıcı_ip>` · Alıcıda: `python alici.py` (çıkmak için `q`).
